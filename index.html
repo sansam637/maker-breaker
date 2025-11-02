@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maker-Breaker Game</title>
+    <style>
+            body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Login Page Styles */
+.login-container {
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.mode-options {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.mode-option {
+    width: 45%;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid transparent;
+}
+
+.mode-option:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.selected {
+    box-shadow: 0 0 15px white;
+    border-color: #4facfe;
+}
+
+.login-option {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.role-option {
+    width: 45%;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.role-maker {
+    background: linear-gradient(45deg, #1e3c72, #2a5298);
+    border: 2px solid #4facfe;
+}
+
+.role-breaker {
+    background: linear-gradient(45deg, #ff416c, #ff4b2b);
+    border: 2px solid #ff4e50;
+}
+
+.config-option {
+    margin: 15px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.config-option label {
+    flex: 1;
+    text-align: left;
+    font-weight: bold;
+}
+
+.config-option input, .config-option select {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+}
+
+.start-btn {
+    padding: 15px 30px;
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.start-btn:hover {
+    background: linear-gradient(45deg, #2a9ef5, #00d4ff);
+    transform: translateY(-2px);
+}
+
+/* Game Page Styles */
+.game-page {
+    display: none;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.player-card {
+    padding: 20px;
+    border-radius: 15px;
+    width: 45%;
+    min-width: 200px;
+    margin: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.maker-card {
+    background: linear-gradient(45deg, #1e3c72, #2a5298);
+    border: 2px solid #4facfe;
+}
+
+.breaker-card {
+    background: linear-gradient(45deg, #ff416c, #ff4b2b);
+    border: 2px solid #ff4e50;
+}
+
+.active {
+    box-shadow: 0 0 20px white, 0 4px 20px rgba(0, 0, 0, 0.3);
+    transform: scale(1.05);
+}
+
+.game-board {
+    position: relative;
+    height: 400px;
+    margin: 20px auto;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+    max-width: 100%;
+    aspect-ratio: 3/2; /* Responsive aspect ratio */
+}
+
+.vertex {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.vertex:hover {
+    transform: scale(1.1);
+}
+
+.vertex-left {
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    color: black;
+}
+
+.vertex-right {
+    background: linear-gradient(45deg, #ff4e50, #f093fb);
+    color: black;
+}
+
+.edge {
+    position: absolute;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.4);
+    transform-origin: 0 0;
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+}
+
+.edge:hover {
+    background: rgba(255, 255, 255, 0.8);
+    height: 6px;
+}
+
+.edge-maker {
+    background: #4facfe;
+    box-shadow: 0 0 10px #4facfe;
+}
+
+.edge-breaker {
+    background: #ff4e50;
+    box-shadow: 0 0 10px #ff4e50;
+}
+
+.controls {
+    margin: 20px 0;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 5px;
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+button:hover {
+    background: linear-gradient(45deg, #2a9ef5, #00d4ff);
+    transform: translateY(-2px);
+}
+
+.confirm-btn {
+    background: linear-gradient(45deg, #2ecc71, #27ae60);
+    display: none;
+}
+
+.confirm-btn:hover {
+    background: linear-gradient(45deg, #27ae60, #229954);
+}
+
+.message {
+    margin: 20px 0;
+    padding: 15px;
+    border-radius: 10px;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.win-message {
+    background: linear-gradient(45deg, #2ecc71, #27ae60);
+    color: white;
+}
+
+.instructions {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.graph-info {
+    margin: 10px 0;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    .login-option, .mode-options {
+        flex-direction: column;
+    }
+    .role-option, .mode-option {
+        width: 100%;
+        margin: 10px 0;
+    }
+    .game-info {
+        flex-direction: column;
+    }
+    .player-card {
+        width: 100%;
+    }
+    .game-board {
+        height: 300px;
+    }
+    .vertex {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+    h1 {
+        font-size: 2em;
+    }
+    .start-btn, button {
+        padding: 10px 15px;
+        font-size: 14px;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="container login-container" id="login-page">
+        <h1>Maker-Breaker Game</h1>
+        <p>Choose game mode, role, and configure</p>
+        
+        <div class="mode-options">
+            <div class="mode-option" id="single-player-option">
+                <h3>Single Player</h3>
+                <p>Play vs. Computer</p>
+            </div>
+            <div class="mode-option" id="two-player-option">
+                <h3>Two Players</h3>
+                <p>Play vs. Human</p>
+            </div>
+        </div>
+        
+        <div class="login-option">
+            <div class="role-option role-maker" id="maker-option">
+                <h3>Maker</h3>
+                <p>Create a perfect matching</p>
+            </div>
+            <div class="role-option role-breaker" id="breaker-option">
+                <h3>Breaker</h3>
+                <p>Prevent perfect matching</p>
+            </div>
+        </div>
+        
+        <div class="config-options">
+            <div class="config-option">
+                <label for="vertex-count">Vertices per side:</label>
+                <input type="number" id="vertex-count" min="3" max="8" value="4">
+            </div>
+            <div class="config-option">
+                <label for="edge-density">Edge density:</label>
+                <select id="edge-density">
+                    <option value="0.25">Low (25%)</option>
+                    <option value="0.5" selected>Medium (50%)</option>
+                    <option value="0.75">High (75%)</option>
+                    <option value="1">Complete (100%)</option>
+                </select>
+            </div>
+            <div class="config-option" id="difficulty-option">
+                <label for="difficulty">Computer Difficulty:</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+        </div>
+        
+        <button class="start-btn" id="start-btn">Start Game</button>
+        
+        <div class="instructions">
+            <h3>How to Play Maker-Breaker</h3>
+            <ul>
+                <li><strong>Maker (Blue)</strong> tries to select edges to create a perfect matching.</li>
+                <li><strong>Breaker (Orange)</strong> tries to prevent Maker from creating a perfect matching.</li>
+                <li>A <strong>perfect matching</strong> is when each vertex on the left connects to exactly one vertex on the right.</li>
+                <li>Players take turns selecting edges between vertices.</li>
+                <li><strong>Maker wins</strong> if they create a perfect matching with their edges.</li>
+                <li><strong>Breaker wins</strong> if all edges are selected and no perfect matching exists.</li>
+                <li>Click on any available edge to select it, then confirm your move.</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Game Page -->
+    <div class="container game-page" id="game-page">
+        <h1>Maker-Breaker Game</h1>
+        <p>A strategic game on bipartite graphs</p>
+        
+        <div class="graph-info">
+            Graph: <span id="graph-size">4 vertices on each side</span> | 
+            Edges: <span id="edge-count">16 total</span>
+        </div>
+        
+        <div class="game-info">
+            <div id="maker-card" class="player-card maker-card active">
+                <h3>Maker</h3>
+                <p>Create a perfect matching</p>
+                <p id="maker-score">0</p>
+            </div>
+            
+            <div id="breaker-card" class="player-card breaker-card">
+                <h3>Breaker</h3>
+                <p>Prevent perfect matching</p>
+                <p id="breaker-score">0</p>
+            </div>
+        </div>
+        
+        <div class="game-stats">
+            <p>Edges Selected: <span id="edges-count">0/16</span></p>
+            <p>Current Turn: <span id="current-turn">Maker</span></p>
+            <p>Player Role: <span id="player-role">Maker</span></p>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <!-- Game board will be generated here -->
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div class="controls">
+            <button id="confirm-btn" class="confirm-btn">Confirm Move</button>
+            <button id="reset-btn">New Game</button>
+            <button id="help-btn">How to Play</button>
+        </div>
+        
+        <div id="instructions" class="instructions" style="display: none;">
+            <h3>How to Play Maker-Breaker</h3>
+            <ul>
+                <li><strong>Maker (Blue)</strong> tries to select edges to create a perfect matching.</li>
+                <li><strong>Breaker (Orange)</strong> tries to prevent Maker from creating a perfect matching.</li>
+                <li>A <strong>perfect matching</strong> is when each vertex on the left connects to exactly one vertex on the right.</li>
+                <li>Players take turns selecting edges between vertices.</li>
+                <li><strong>Maker wins</strong> if they create a perfect matching with their edges.</li>
+                <li><strong>Breaker wins</strong> if all edges are selected and no perfect matching exists.</li>
+                <li>Click on any available edge to select it, then confirm your move.</li>
+            </ul>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    // Game elements
+    const loginPage = document.getElementById('login-page');
+    const gamePage = document.getElementById('game-page');
+    const gameBoard = document.getElementById('game-board');
+    const makerCard = document.getElementById('maker-card');
+    const breakerCard = document.getElementById('breaker-card');
+    const makerScoreEl = document.getElementById('maker-score');
+    const breakerScoreEl = document.getElementById('breaker-score');
+    const resetBtn = document.getElementById('reset-btn');
+    const helpBtn = document.getElementById('help-btn');
+    const messageDiv = document.getElementById('message');
+    const instructionsDiv = document.getElementById('instructions');
+    const edgesCountEl = document.getElementById('edges-count');
+    const currentTurnEl = document.getElementById('current-turn');
+    const graphSizeEl = document.getElementById('graph-size');
+    const edgeCountEl = document.getElementById('edge-count');
+    const confirmBtn = document.getElementById('confirm-btn');
+    const playerRoleEl = document.getElementById('player-role');
+    
+    // Login elements
+    const singlePlayerOption = document.getElementById('single-player-option');
+    const twoPlayerOption = document.getElementById('two-player-option');
+    const makerOption = document.getElementById('maker-option');
+    const breakerOption = document.getElementById('breaker-option');
+    const vertexCountInput = document.getElementById('vertex-count');
+    const edgeDensitySelect = document.getElementById('edge-density');
+    const difficultySelect = document.getElementById('difficulty');
+    const difficultyOption = document.getElementById('difficulty-option');
+    const startBtn = document.getElementById('start-btn');
+    
+    // Game configuration - will be set from login
+    let VERTEX_COUNT = 4;
+    let EDGE_DENSITY = 0.5;
+    let DIFFICULTY = 'medium';
+    let PLAYER_ROLE = 'maker';
+    let GAME_MODE = 'single'; // 'single' or 'two'
+    let VERTEX_RADIUS = 20;
+    const BOARD_WIDTH = 600;
+    const BOARD_HEIGHT = 400;
+    
+    // Game state
+    let gameState = {
+        currentPlayer: 'maker',
+        makerEdges: [],
+        breakerEdges: [],
+        gameOver: false,
+        makerWins: 0,
+        breakerWins: 0,
+        // Store the actual graph structure
+        leftVertices: [],
+        rightVertices: [],
+        allEdges: [],
+        availableEdges: [],
+        selectedEdge: null
+    };
+    
+    // Event listeners for login
+    singlePlayerOption.addEventListener('click', function() {
+        singlePlayerOption.classList.add('selected');
+        twoPlayerOption.classList.remove('selected');
+        GAME_MODE = 'single';
+        difficultyOption.style.display = 'block';
+    });
+    
+    twoPlayerOption.addEventListener('click', function() {
+        twoPlayerOption.classList.add('selected');
+        singlePlayerOption.classList.remove('selected');
+        GAME_MODE = 'two';
+        difficultyOption.style.display = 'none';
+    });
+    
+    makerOption.addEventListener('click', function() {
+        makerOption.classList.add('selected');
+        breakerOption.classList.remove('selected');
+        PLAYER_ROLE = 'maker';
+    });
+    
+    breakerOption.addEventListener('click', function() {
+        breakerOption.classList.add('selected');
+        makerOption.classList.remove('selected');
+        PLAYER_ROLE = 'breaker';
+    });
+    
+    startBtn.addEventListener('click', function() {
+        VERTEX_COUNT = parseInt(vertexCountInput.value);
+        EDGE_DENSITY = parseFloat(edgeDensitySelect.value);
+        if (GAME_MODE === 'single') {
+            DIFFICULTY = difficultySelect.value;
+        }
+        
+        // Validate inputs
+        if (VERTEX_COUNT < 3 || VERTEX_COUNT > 8) {
+            alert('Please choose a vertex count between 3 and 8');
+            return;
+        }
+        
+        // Switch to game page
+        loginPage.style.display = 'none';
+        gamePage.style.display = 'block';
+        
+        // Initialize the game
+        initGame();
+    });
+    
+    // Initialize the game
+    function initGame() {
+        // Reset game state
+        gameState.currentPlayer = 'maker';
+        gameState.makerEdges = [];
+        gameState.breakerEdges = [];
+        gameState.gameOver = false;
+        gameState.leftVertices = [];
+        gameState.rightVertices = [];
+        gameState.allEdges = [];
+        gameState.availableEdges = [];
+        gameState.selectedEdge = null;
+        
+        // Clear the game board
+        gameBoard.innerHTML = '';
+        messageDiv.innerHTML = '';
+        messageDiv.className = 'message';
+        confirmBtn.style.display = 'none';
+        
+        // Update player info
+        makerCard.classList.add('active');
+        breakerCard.classList.remove('active');
+        currentTurnEl.textContent = 'Maker';
+        playerRoleEl.textContent = PLAYER_ROLE.charAt(0).toUpperCase() + PLAYER_ROLE.slice(1);
+        
+        // Update graph info
+        const totalPossibleEdges = VERTEX_COUNT * VERTEX_COUNT;
+        const actualEdges = Math.floor(totalPossibleEdges * EDGE_DENSITY);
+        graphSizeEl.textContent = `${VERTEX_COUNT} vertices on each side`;
+        edgeCountEl.textContent = `${actualEdges} total`;
+        
+        // Update scores
+        makerScoreEl.textContent = gameState.makerWins;
+        breakerScoreEl.textContent = gameState.breakerWins;
+        
+        // Create vertices with random positions
+        createVertices();
+        
+        // Create edges based on density
+        createEdges();
+        
+        // Update edges count
+        updateEdgesCount();
+        
+        // If computer goes first, make its move
+        if (GAME_MODE === 'single' && PLAYER_ROLE !== gameState.currentPlayer) {
+            setTimeout(makeComputerMove, 500);
+        }
+    }
+    
+    function createVertices() {
+        // Adjust vertex size based on count
+        VERTEX_RADIUS = Math.max(15, 35 - VERTEX_COUNT * 3);
+        
+        // Create left vertices (set U) with some vertical randomness
+        const leftSpacing = BOARD_WIDTH / (VERTEX_COUNT + 1);
+        const leftBaseY = 100;
+        
+        for (let i = 0; i < VERTEX_COUNT; i++) {
+            const vertex = document.createElement('div');
+            vertex.className = 'vertex vertex-left';
+            vertex.id = `u${i}`;
+            vertex.textContent = `U${i}`;
+            
+            // Add some randomness to vertical position
+            const randomY = leftBaseY + (Math.random() * 60 - 30);
+            
+            vertex.style.left = `${(i + 1) * leftSpacing - VERTEX_RADIUS}px`;
+            vertex.style.top = `${randomY - VERTEX_RADIUS}px`;
+            
+            // Store vertex position
+            gameState.leftVertices.push({
+                id: i,
+                x: (i + 1) * leftSpacing,
+                y: randomY
+            });
+            
+            gameBoard.appendChild(vertex);
+        }
+        
+        // Create right vertices (set V) with some vertical randomness
+        const rightSpacing = BOARD_WIDTH / (VERTEX_COUNT + 1);
+        const rightBaseY = 300;
+        
+        for (let i = 0; i < VERTEX_COUNT; i++) {
+            const vertex = document.createElement('div');
+            vertex.className = 'vertex vertex-right';
+            vertex.id = `v${i}`;
+            vertex.textContent = `V${i}`;
+            
+            // Add some randomness to vertical position
+            const randomY = rightBaseY + (Math.random() * 60 - 30);
+            
+            vertex.style.left = `${(i + 1) * rightSpacing - VERTEX_RADIUS}px`;
+            vertex.style.top = `${randomY - VERTEX_RADIUS}px`;
+            
+            // Store vertex position
+            gameState.rightVertices.push({
+                id: i,
+                x: (i + 1) * rightSpacing,
+                y: randomY
+            });
+            
+            gameBoard.appendChild(vertex);
+        }
+    }
+    
+    function createEdges() {
+        // Create all possible edges between U and V
+        const allPossibleEdges = [];
+        
+        for (let i = 0; i < VERTEX_COUNT; i++) {
+            for (let j = 0; j < VERTEX_COUNT; j++) {
+                allPossibleEdges.push({u: i, v: j});
+            }
+        }
+        
+        // Shuffle and select edges based on density
+        shuffleArray(allPossibleEdges);
+        const numEdges = Math.floor(VERTEX_COUNT * VERTEX_COUNT * EDGE_DENSITY);
+        gameState.availableEdges = allPossibleEdges.slice(0, numEdges);
+        
+        // Create visual edges for the selected ones
+        for (const edge of gameState.availableEdges) {
+            const uVertex = gameState.leftVertices[edge.u];
+            const vVertex = gameState.rightVertices[edge.v];
+            
+            const uX = uVertex.x;
+            const uY = uVertex.y;
+            const vX = vVertex.x;
+            const vY = vVertex.y;
+            
+            // Calculate edge properties
+            const length = Math.sqrt(Math.pow(vX - uX, 2) + Math.pow(vY - uY, 2));
+            const angle = Math.atan2(vY - uY, vX - uX) * 180 / Math.PI;
+            
+            // Create edge element
+            const edgeEl = document.createElement('div');
+            edgeEl.className = 'edge';
+            edgeEl.id = `edge-${edge.u}-${edge.v}`;
+            edgeEl.style.width = `${length}px`;
+            edgeEl.style.left = `${uX}px`;
+            edgeEl.style.top = `${uY}px`;
+            edgeEl.style.transform = `rotate(${angle}deg)`;
+            
+            // Store edge information
+            gameState.allEdges.push({
+                id: `edge-${edge.u}-${edge.v}`,
+                u: edge.u,
+                v: edge.v,
+                element: edgeEl
+            });
+            
+            // Add click event
+            edgeEl.addEventListener('click', function() {
+                selectEdge(edge.u, edge.v);
+            });
+            
+            gameBoard.appendChild(edgeEl);
+        }
+    }
+    
+    function selectEdge(u, v) {
+        if (gameState.gameOver) return;
+        
+        // Only allow selection on player's turn
+        if (GAME_MODE === 'single' && PLAYER_ROLE !== gameState.currentPlayer) {
+            messageDiv.textContent = "Wait for your turn!";
+            messageDiv.className = "message";
+            return;
+        }
+        
+        const edgeId = `edge-${u}-${v}`;
+        const edge = document.getElementById(edgeId);
+        
+        // Check if edge is already selected
+        if (gameState.makerEdges.some(e => e.u === u && e.v === v) || 
+            gameState.breakerEdges.some(e => e.u === u && e.v === v)) {
+            return;
+        }
+        
+        // Reset previous selection
+        if (gameState.selectedEdge) {
+            const prevEdge = document.getElementById(gameState.selectedEdge.id);
+            prevEdge.style.background = 'rgba(255, 255, 255, 0.4)';
+        }
+        
+        // Highlight selected edge
+        edge.style.background = 'rgba(255, 255, 255, 0.8)';
+        gameState.selectedEdge = {u, v, id: edgeId};
+        
+        // Show confirm button
+        confirmBtn.style.display = 'inline-block';
+    }
+    
+    confirmBtn.addEventListener('click', function() {
+        if (!gameState.selectedEdge) return;
+        
+        const {u, v, id} = gameState.selectedEdge;
+        const edge = document.getElementById(id);
+        
+        // Add edge to current player's collection
+        if (gameState.currentPlayer === 'maker') {
+            gameState.makerEdges.push({u, v});
+            edge.classList.add('edge-maker');
+        } else {
+            gameState.breakerEdges.push({u, v});
+            edge.classList.add('edge-breaker');
+        }
+        
+        // Remove from available edges
+        gameState.availableEdges = gameState.availableEdges.filter(e => 
+            !(e.u === u && e.v === v));
+        
+        // Reset selection
+        gameState.selectedEdge = null;
+        confirmBtn.style.display = 'none';
+        
+        // Update edges count
+        updateEdgesCount();
+        
+        // Check for win condition
+        checkWinCondition();
+        
+        // Switch player if game is not over
+        if (!gameState.gameOver) {
+            switchPlayer();
+            
+            // If next player is computer, make its move
+            if (GAME_MODE === 'single' && PLAYER_ROLE !== gameState.currentPlayer) {
+                setTimeout(makeComputerMove, 500);
+            }
+        }
+    });
+    
+    function makeComputerMove() {
+        if (gameState.gameOver) return;
+        
+        let selectedEdge;
+        
+        if (DIFFICULTY === 'easy') {
+            // Easy: Random move
+            selectedEdge = getRandomMove();
+        } else if (DIFFICULTY === 'medium') {
+            // Medium: Try to make a strategic move, otherwise random
+            selectedEdge = getStrategicMove() || getRandomMove();
+        } else {
+            // Hard: Always make strategic moves
+            selectedEdge = getStrategicMove() || getRandomMove();
+        }
+        
+        if (selectedEdge) {
+            const {u, v} = selectedEdge;
+            const edgeId = `edge-${u}-${v}`;
+            const edge = document.getElementById(edgeId);
+            
+            // Add edge to computer's collection
+            if (gameState.currentPlayer === 'maker') {
+                gameState.makerEdges.push({u, v});
+                edge.classList.add('edge-maker');
+            } else {
+                gameState.breakerEdges.push({u, v});
+                edge.classList.add('edge-breaker');
+            }
+            
+            // Remove from available edges
+            gameState.availableEdges = gameState.availableEdges.filter(e => 
+                !(e.u === u && e.v === v));
+            
+            // Update edges count
+            updateEdgesCount();
+            
+            // Check for win condition
+            checkWinCondition();
+            
+            // Switch player if game is not over
+            if (!gameState.gameOver) {
+                switchPlayer();
+            }
+        }
+    }
+    
+    function getRandomMove() {
+        if (gameState.availableEdges.length === 0) return null;
+        const randomIndex = Math.floor(Math.random() * gameState.availableEdges.length);
+        return gameState.availableEdges[randomIndex];
+    }
+    
+    function getStrategicMove() {
+        // For Maker: Try to extend a matching
+        if (gameState.currentPlayer === 'maker') {
+            return getMakerStrategicMove();
+        } 
+        // For Breaker: Try to block potential matchings
+        else {
+            return getBreakerStrategicMove();
+        }
+    }
+    
+    function getMakerStrategicMove() {
+        // Find vertices that are not yet matched
+        const matchedLeft = new Set();
+        const matchedRight = new Set();
+        
+        for (const edge of gameState.makerEdges) {
+            matchedLeft.add(edge.u);
+            matchedRight.add(edge.v);
+        }
+        
+        // Try to find an edge connecting an unmatched left to an unmatched right
+        for (const edge of gameState.availableEdges) {
+            if (!matchedLeft.has(edge.u) && !matchedRight.has(edge.v)) {
+                return edge;
+            }
+        }
+        
+        // If no such edge, try to connect any unmatched vertex
+        for (const edge of gameState.availableEdges) {
+            if (!matchedLeft.has(edge.u) || !matchedRight.has(edge.v)) {
+                return edge;
+            }
+        }
+        
+        return null;
+    }
+    
+    function getBreakerStrategicMove() {
+        // Find potential matchings that Maker is close to completing
+        const potentialMatchings = findPotentialMatchings();
+        
+        // If there's a critical edge that would complete a matching, block it
+        for (const matching of potentialMatchings) {
+            // Find the edges in this matching that Maker has already taken
+            const makerEdgesInMatching = matching.filter(edge => 
+                gameState.makerEdges.some(e => e.u === edge.u && e.v === edge.v)
+            );
+            
+            // If only one edge is missing, block it
+            if (makerEdgesInMatching.length === VERTEX_COUNT - 1) {
+                const missingEdge = matching.find(edge => 
+                    !gameState.makerEdges.some(e => e.u === edge.u && e.v === edge.v) &&
+                    !gameState.breakerEdges.some(e => e.u === edge.u && e.v === edge.v)
+                );
+                
+                if (missingEdge && gameState.availableEdges.some(e => 
+                    e.u === missingEdge.u && e.v === missingEdge.v)) {
+                    return missingEdge;
+                }
+            }
+        }
+        
+        // Otherwise, try to block edges that appear in many potential matchings
+        const edgeScores = {};
+        for (const edge of gameState.availableEdges) {
+            edgeScores[`${edge.u}-${edge.v}`] = 0;
+        }
+        
+        for (const matching of potentialMatchings) {
+            for (const edge of matching) {
+                if (gameState.availableEdges.some(e => e.u === edge.u && e.v === edge.v)) {
+                    edgeScores[`${edge.u}-${edge.v}`]++;
+                }
+            }
+        }
+        
+        // Find the edge with the highest score
+        let bestEdge = null;
+        let bestScore = -1;
+        
+        for (const edge of gameState.availableEdges) {
+            const score = edgeScores[`${edge.u}-${edge.v}`];
+            if (score > bestScore) {
+                bestScore = score;
+                bestEdge = edge;
+            }
+        }
+        
+        return bestEdge;
+    }
+    
+    function findPotentialMatchings() {
+        // This is a simplified approach - in a real implementation, 
+        // we would use a more sophisticated algorithm to find all potential perfect matchings
+        
+        const matchings = [];
+        
+        // Create a bipartite graph representation
+        const adjList = Array(VERTEX_COUNT).fill().map(() => []);
+        for (const edge of gameState.availableEdges) {
+            adjList[edge.u].push(edge.v);
+        }
+        for (const edge of gameState.makerEdges) {
+            adjList[edge.u].push(edge.v);
+        }
+        
+        // Try to find a few potential matchings using DFS
+        const usedRight = new Set();
+        const currentMatching = [];
+        
+        function dfs(u) {
+            if (u === VERTEX_COUNT) {
+                matchings.push([...currentMatching]);
+                return;
+            }
+            
+            for (const v of adjList[u]) {
+                if (!usedRight.has(v)) {
+                    usedRight.add(v);
+                    currentMatching.push({u, v});
+                    dfs(u + 1);
+                    currentMatching.pop();
+                    usedRight.delete(v);
+                }
+            }
+        }
+        
+        dfs(0);
+        return matchings;
+    }
+    
+        function updateEdgesCount() {
+        const totalEdges = Math.floor(VERTEX_COUNT * VERTEX_COUNT * EDGE_DENSITY);
+        const selectedEdges = gameState.makerEdges.length + gameState.breakerEdges.length;
+        edgesCountEl.textContent = `${selectedEdges}/${totalEdges}`;
+    }
+    
+    function switchPlayer() {
+        gameState.currentPlayer = gameState.currentPlayer === 'maker' ? 'breaker' : 'maker';
+        
+        // Update UI
+        if (gameState.currentPlayer === 'maker') {
+            makerCard.classList.add('active');
+            breakerCard.classList.remove('active');
+            currentTurnEl.textContent = 'Maker';
+        } else {
+            makerCard.classList.remove('active');
+            breakerCard.classList.add('active');
+            currentTurnEl.textContent = 'Breaker';
+        }
+        
+        // Show message if it's computer's turn
+        if (GAME_MODE === 'single' && PLAYER_ROLE !== gameState.currentPlayer) {
+            messageDiv.textContent = "Computer is thinking...";
+            messageDiv.className = "message";
+        } else {
+            messageDiv.textContent = "Your turn! Select an edge and confirm.";
+            messageDiv.className = "message";
+        }
+    }
+    
+    function checkWinCondition() {
+        // Check if Maker has created a perfect matching
+        if (hasPerfectMatching(gameState.makerEdges)) {
+            gameState.gameOver = true;
+            gameState.makerWins++;
+            messageDiv.textContent = "Maker wins! Perfect matching found!";
+            messageDiv.className = "message win-message";
+            makerScoreEl.textContent = gameState.makerWins;
+            return;
+        }
+        
+        // Check if all edges are selected (Breaker wins)
+        const totalEdges = Math.floor(VERTEX_COUNT * VERTEX_COUNT * EDGE_DENSITY);
+        const selectedEdges = gameState.makerEdges.length + gameState.breakerEdges.length;
+        
+        if (selectedEdges === totalEdges) {
+            gameState.gameOver = true;
+            gameState.breakerWins++;
+            messageDiv.textContent = "Breaker wins! No perfect matching possible.";
+            messageDiv.className = "message";
+            breakerScoreEl.textContent = gameState.breakerWins;
+        }
+    }
+    
+    function hasPerfectMatching(edges) {
+        // Create adjacency list for bipartite graph
+        const adjList = Array(VERTEX_COUNT).fill().map(() => []);
+        
+        for (const edge of edges) {
+            adjList[edge.u].push(edge.v);
+        }
+        
+        // Try to find a matching using DFS
+        const matchV = Array(VERTEX_COUNT).fill(-1); // which U is matched to V[i]
+        
+        let result = 0;
+        for (let u = 0; u < VERTEX_COUNT; u++) {
+            const visited = Array(VERTEX_COUNT).fill(false);
+            if (dfs(u, adjList, matchV, visited)) {
+                result++;
+            }
+        }
+        
+        return result === VERTEX_COUNT;
+    }
+    
+    function dfs(u, adjList, matchV, visited) {
+        for (const v of adjList[u]) {
+            if (!visited[v]) {
+                visited[v] = true;
+                
+                // If v is not matched, or if we can reassign its current match
+                if (matchV[v] === -1 || dfs(matchV[v], adjList, matchV, visited)) {
+                    matchV[v] = u;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    // Utility function to shuffle array
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    
+    // Event listeners for game controls
+    resetBtn.addEventListener('click', function() {
+        // Go back to login page
+        gamePage.style.display = 'none';
+        loginPage.style.display = 'block';
+    });
+    
+    helpBtn.addEventListener('click', function() {
+        instructionsDiv.style.display = instructionsDiv.style.display === 'none' ? 'block' : 'none';
+    });
+    
+    // Initialize with Maker selected
+    makerOption.classList.add('selected');
+});
+    </script>
+</body>
+</html>
